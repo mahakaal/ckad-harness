@@ -22,6 +22,23 @@ cd ckad-harness
 | `./sim down` | elimina il cluster kind |
 | `./sim purge` | elimina cluster, immagine e progressi salvati |
 
+### Windows
+
+Serve **Docker Desktop** con backend WSL2 e container Linux (l'impostazione predefinita). Al posto di `./sim` usa `sim.cmd`, che accetta gli stessi comandi e funziona sia da PowerShell sia da cmd:
+
+```powershell
+git clone https://github.com/mahakaal/ckad-harness.git
+cd ckad-harness
+.\sim.cmd              # equivale a ./sim
+.\sim.cmd ckad stats   # equivale a ./sim ckad stats
+```
+
+- `sim.cmd` lancia `sim.ps1` con `-ExecutionPolicy Bypass`, quindi non devi cambiare la policy di PowerShell. Usa PowerShell 7 se è installato, altrimenti Windows PowerShell 5.1.
+- Usa **Windows Terminal**: tmux, colori, mouse e i simboli della barra di stato funzionano bene. La vecchia console di cmd.exe può mostrare caratteri sbagliati.
+- Il fuso orario di Windows viene convertito nel formato IANA (per esempio `Europe/Rome`) per il timer e lo storico. Per forzarlo: `$env:TZ = "Europe/Rome"` prima di lanciare `sim.cmd`.
+- Il file `.gitattributes` mantiene i fine riga LF anche con `core.autocrlf=true`. Se hai clonato prima che esistesse e vedi errori come `$'\r': command not found`, riclona oppure lancia `git rm --cached -r . ; git reset --hard`. L'immagine rimuove comunque i CR durante la build.
+- Il cluster kind gira nella VM WSL2 di Docker Desktop. Con meno di 4 GB assegnati a WSL2 il cluster può essere lento: il limite si cambia in `%UserProfile%\.wslconfig` (`[wsl2]` → `memory=6GB`).
+
 ## Il workspace
 
 ```
@@ -170,7 +187,7 @@ Opzioni di `exam start`: `--domain` si può ripetere; `--assist` abilita `check`
 | `ckad ids` / `ckad domains` | elenco degli id / dei domini |
 | `ckad welcome` / `ckad version` | schermata iniziale / versione |
 
-### Launcher sull'host (`./sim`)
+### Launcher sull'host (`./sim`, su Windows `.\sim.cmd`)
 
 | Comando | Cosa fa |
 |---|---|

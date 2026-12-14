@@ -6,6 +6,7 @@ code with it.
 
 ## Map
 ```
+sim / sim.cmd        host launchers: bash (macOS/Linux), sim.cmd -> sim.ps1 (Windows); keep them in step
 ckad                 CLI entry: command dispatch only
 lib/core.sh          paths, state files, CKAD domains + weights, colours, helpers
 lib/render.sh        Markdown -> terminal (wrap first, then style)
@@ -30,4 +31,5 @@ tests/               offline tests (tests/run.sh); live: `ckad validate`
   pitfalls list. Namespaces start with the id; points sum to 100; verify checks
   final state only; validate on the cluster with `ckad validate --jobs 4 <ids>`. Run `bash tests/run.sh` after any change.
 - Bash >= 4 and GNU coreutils: run inside the container (`./sim shell`).
+- Line endings: `.gitattributes` forces LF (CRLF only for .cmd/.ps1); the Dockerfile also strips CRs.
 - Develop without rebuilding: `docker compose run --rm -v "$PWD:/opt/ckad" ckad shell`.

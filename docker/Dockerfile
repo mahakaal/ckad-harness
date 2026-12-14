@@ -41,7 +41,11 @@ RUN printf '\n[ -f /etc/ckad/bashrc ] && . /etc/ckad/bashrc\n' >> /root/.bashrc 
 
 WORKDIR /opt/ckad
 COPY . /opt/ckad
-RUN chmod +x /opt/ckad/ckad /opt/ckad/ui/*.sh /opt/ckad/docker/entrypoint.sh \
+# A Windows checkout with core.autocrlf=true has CRLF files: strip the CRs so
+# bash, jq and tmux see LF (the Windows launchers sim.cmd/sim.ps1 are left alone).
+RUN grep -rlI "$(printf '\r')" /opt/ckad /etc/ckad/bashrc /root/.vimrc \
+      | grep -v -e '\.cmd$' -e '\.ps1$' | xargs -r sed -i 's/\r$//' \
+    && chmod +x /opt/ckad/ckad /opt/ckad/ui/*.sh /opt/ckad/docker/entrypoint.sh \
     && ln -sf /opt/ckad/ckad /usr/local/bin/ckad
 
 WORKDIR /root
