@@ -1,0 +1,21 @@
+{
+  "id": "observe-oom",
+  "title": "Container killed for memory",
+  "domain": "observe",
+  "topic": "troubleshoot",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 6,
+  "namespaces": [
+    "observe-oom"
+  ],
+  "hints": [
+    "`kubectl -n observe-oom describe pod <pod>` shows `Last State: Terminated, Reason: ...` and the restart count.",
+    "`kubectl -n observe-oom get pod <pod> -o jsonpath='{.status.containerStatuses[0].lastState.terminated.reason}'`",
+    "`kubectl -n observe-oom set resources deploy cruncher -c worker --limits=memory=320Mi` keeps the request."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/tasks/configure-pod-container/assign-memory-resource/",
+    "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/"
+  ]
+}

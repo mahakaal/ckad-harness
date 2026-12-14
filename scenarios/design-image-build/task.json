@@ -1,0 +1,19 @@
+{
+  "id": "design-image-build",
+  "title": "Build, tag and export a container image",
+  "domain": "design",
+  "topic": "image",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 8,
+  "namespaces": [],
+  "hints": [
+    "`docker build -t <name>:<tag> <dir>` builds from the Dockerfile in `<dir>`.",
+    "`docker save <image> -o <file>.tar` exports an image; `docker run --rm <image>` runs it once.",
+    "Use an `ENV KEY=value` line after `FROM`."
+  ],
+  "docs": [
+    "https://docs.docker.com/reference/dockerfile/#env",
+    "https://docs.docker.com/reference/cli/docker/image/save/"
+  ]
+}

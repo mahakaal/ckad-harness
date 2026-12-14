@@ -1,0 +1,21 @@
+{
+  "id": "deploy-rollout-pause",
+  "title": "Batch changes into one rollout with pause/resume",
+  "domain": "deploy",
+  "topic": "rolling-update",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 7,
+  "namespaces": [
+    "deploy-rollout-pause"
+  ],
+  "hints": [
+    "`kubectl -n deploy-rollout-pause rollout pause deploy/api` stops the controller from rolling out template changes.",
+    "While paused use `kubectl set image`, `kubectl set resources` and `kubectl set env` on deploy/api.",
+    "`kubectl rollout resume deploy/api` then `kubectl rollout status deploy/api`; `kubectl get rs` should show only one new ReplicaSet."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#pausing-and-resuming-a-deployment",
+    "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_rollout/kubectl_rollout_pause/"
+  ]
+}

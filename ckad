@@ -1,0 +1,347 @@
+#!/usr/bin/env bash
+# ckad - CKAD exam simulator CLI. Run `ckad help` for the commands.
+set -uo pipefail
+
+CKAD_HOME="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+source "$CKAD_HOME/lib/core.sh"
+source "$CKAD_HOME/lib/render.sh"
+source "$CKAD_HOME/lib/scenario.sh"
+source "$CKAD_HOME/lib/exam.sh"
+source "$CKAD_HOME/lib/cluster.sh"
+
+usage() {
+  cat <<EOF
+${C_BOLD}ckad${C_RESET} — CKAD exam simulator
+
+${C_BOLD}PRACTICE${C_RESET}
+  ckad list [domain]          scenarios with your best score     ${C_GREY}(alias: ls)${C_RESET}
+  ckad start <id|random>      prepare a scenario and show it     ${C_GREY}(prefix ok: ckad start helm)${C_RESET}
+  ckad random [domain]        start a random scenario you have not passed yet
+  ckad question               show the current question again    ${C_GREY}(alias: q)${C_RESET}
+  ckad check [--json]         grade your work                    ${C_GREY}(alias: c)${C_RESET}
+  ckad hint [--all]           reveal the next hint
+  ckad solution               show the reference solution
+  ckad solve                  apply the reference solution
+  ckad reset [id|--all]       remove a scenario's resources
+  ckad status                 what is going on right now
+  ckad stats                  your progress by domain
+
+${C_BOLD}MOCK EXAM${C_RESET}  ${C_GREY}(tasks picked by CKAD domain weight, all prepared up front)${C_RESET}
+  ckad exam start [--tasks 16] [--duration 120] [--domain D]... [--assist] [--fresh]
+                              ${C_GREY}--fresh: prefer scenarios you have not passed yet${C_RESET}
+  ckad exam list              all questions, flags and the clock
+  ckad next | prev | goto N   move between questions (your work is kept)
+  ckad flag [N]               flag a question for review
+  ckad exam pause | resume
+  ckad exam end [--yes]       grade everything and show the report
+  ckad exam report            show the last report again
+  ckad exam abort             drop the exam without grading
+
+${C_BOLD}CLUSTER${C_RESET}
+  ckad cluster up|status|down|images|addons
+  ckad doctor                 check the environment
+
+${C_BOLD}DOMAINS${C_RESET}  $(domain_ids | tr '\n' ' ')
+${C_GREY}Workspace keys (tmux): Ctrl-b m menu · Ctrl-b n/p next/prev · Ctrl-b c check · Ctrl-b ? help${C_RESET}
+EOF
+}
+
+# --------------------------------------------------------------- practice ---
+
+cmd_list() {
+  local domain='' json=false
+  for a in "$@"; do case "$a" in --json) json=true ;; -*) ;; *) domain="$a" ;; esac; done
+  if [ -n "$domain" ] && ! domain_ids | grep -qx "$domain"; then die "Unknown domain '$domain'. Domains: $(domain_ids | tr '\n' ' ')"; fi
+  local best; best=$(best_scores)
+  if [ "$json" = true ]; then
+    catalog | jq --arg d "$domain" --argjson best "$best" '[.[] | select($d == "" or .domain == $d) | . + {best: $best[.id]}]'
+    return
+  fi
+  local d current; current=$(current_task_id 2>/dev/null || true)
+  for d in $(domain_ids); do
+    [ -n "$domain" ] && [ "$d" != "$domain" ] && continue
+    printf '\n%s%s%s %s(%s%% of the exam)%s\n' "$C_BOLD$C_BLUE" "$(domain_label "$d")" "$C_RESET" "$C_GREY" "$(domain_weight "$d")" "$C_RESET"
+    catalog | jq -r --arg d "$d" --argjson best "$best" \
+      '.[] | select(.domain == $d) | [.id, .difficulty, (.minutes|tostring), ($best[.id] // -1 | tostring), .title] | @tsv' |
+    while IFS=$'\t' read -r id diff minutes score title; do
+      local mark="${C_GREY}·${C_RESET}" sc="${C_GREY}  —${C_RESET}"
+      if [ "$score" -ge 100 ]; then mark="${C_GREEN}✔${C_RESET}"; sc="${C_GREEN}100%${C_RESET}"
+      elif [ "$score" -ge 0 ]; then mark="${C_YELLOW}◐${C_RESET}"; sc="${C_YELLOW}$(printf '%3s%%' "$score")${C_RESET}"; fi
+      [ "$id" = "$current" ] && mark="${C_CYAN}▶${C_RESET}"
+      printf '  %s %-28s %s %-6s %s%2sm%s  %s\n' "$mark" "$id" "$sc" "$diff" "$C_GREY" "$minutes" "$C_RESET" "$title"
+    done
+  done
+  printf '\n%s✔ passed  ◐ attempted  ▶ current      start one: ckad start <id>  ·  ckad random%s\n' "$C_GREY" "$C_RESET"
+}
+
+cmd_start() {
+  local arg="${1:-}" domain=''
+  [ "${2:-}" = --domain ] && domain="${3:-}"
+  [ -n "$arg" ] || die "Usage: ckad start <id|prefix|random>"
+  exam_active && die "An exam is in progress: use ckad next/prev/goto, or 'ckad exam end' first."
+  cluster_reachable || die "The cluster is not reachable. Run: ckad cluster up"
+  local id
+  if [ "$arg" = random ]; then id=$(random_scenario "$domain"); else id=$(resolve_scenario "$arg") || exit 1; fi
+  [ -n "$id" ] || die "No scenario found."
+  local prev; prev=$(practice_current)
+  info "Preparing ${C_BOLD}$id${C_RESET}..."
+  if [ -n "$prev" ] && [ "$prev" != "$id" ]; then scenario_cleanup_many "$prev" "$id"; else scenario_cleanup_many "$id"; fi
+  if ! scenario_prepare "$id"; then
+    err "Setup failed. Log: $LOG_DIR/$id.log"
+    tail -n 15 "$LOG_DIR/$id.log" >&2
+    exit 1
+  fi
+  practice_set "$id"
+  hints_set "$id" 0
+  echo
+  print_task_header "$id" "PRACTICE"
+  hr 60
+  print_question "$id"
+  hr 60
+  printf '%sWhen done: ckad check · stuck? ckad hint · ckad solution%s\n' "$C_GREY" "$C_RESET"
+}
+
+cmd_question() {
+  if exam_active && [ -z "${1:-}" ]; then exam_show_current; return; fi
+  local id; id=$(task_or_current "${1:-}") || exit 1
+  print_task_header "$id"; hr 60; print_question "$id"
+}
+
+cmd_check() {
+  local json=false arg=''
+  for a in "$@"; do case "$a" in --json) json=true ;; *) arg="$a" ;; esac; done
+  if exam_active && ! exam_assist; then
+    die "Checking is disabled during a realistic exam (start it with --assist to allow it). End with: ckad exam end"
+  fi
+  local id result rc
+  id=$(task_or_current "$arg") || exit 1
+  [ "$json" = true ] || info "Checking ${C_BOLD}$id${C_RESET}..."
+  result=$(scenario_grade "$id")
+  record_result "$id" "$(exam_active && echo exam-assist || echo practice)" "$result"
+  if [ "$json" = true ]; then printf '%s\n' "$result"; else echo; print_grade "$result"; fi
+  rc=$(jq -r 'if .earned_points == .total_points then 0 else 1 end' <<<"$result")
+  if [ "$rc" = 0 ] && [ "$json" != true ] && ! exam_active; then
+    printf '\n  %sNext: ckad random · ckad list · ckad reset%s\n' "$C_GREY" "$C_RESET"
+  fi
+  return "$rc"
+}
+
+cmd_hint() {
+  local all=false arg=''
+  for a in "$@"; do case "$a" in --all) all=true ;; *) arg="$a" ;; esac; done
+  if exam_active && ! exam_assist; then die "Hints are disabled during a realistic exam (use --assist)."; fi
+  local id n seen i
+  id=$(task_or_current "$arg") || exit 1
+  n=$(jq '.hints | length' "$CKAD_SCENARIOS/$id/task.json")
+  [ "$n" -gt 0 ] || { info "No hints for this one. Try: ckad solution"; return; }
+  seen=$(hints_seen "$id")
+  if [ "$all" = true ]; then seen=$n; elif [ "$seen" -lt "$n" ]; then seen=$((seen + 1)); fi
+  hints_set "$id" "$seen"
+  for ((i = 0; i < seen; i++)); do
+    printf '%s💡 Hint %d/%d%s  %s\n' "$C_YELLOW" $((i + 1)) "$n" "$C_RESET" \
+      "$(_style_inline "$(jq -r --argjson i "$i" '.hints[$i]' "$CKAD_SCENARIOS/$id/task.json")")"
+  done
+  if [ "$seen" -lt "$n" ]; then printf '%s(run ckad hint again for the next one)%s\n' "$C_GREY" "$C_RESET"; fi
+  local docs; docs=$(jq -r '.docs[]? // empty' "$CKAD_SCENARIOS/$id/task.json")
+  [ -n "$docs" ] && printf '%s📖 Docs:%s\n%s\n' "$C_BLUE" "$C_RESET" "$(sed 's/^/   /' <<<"$docs")"
+}
+
+cmd_solution() {
+  if exam_active && ! exam_assist; then die "Solutions are hidden during a realistic exam."; fi
+  local id; id=$(task_or_current "${1:-}") || exit 1
+  print_task_header "$id" "SOLUTION"
+  hr 60
+  # Show the script without the kit boilerplate; comments explain the steps.
+  grep -v -e '^#!/' -e 'lib/kit.sh' -e '^set -' "$CKAD_SCENARIOS/$id/solve.sh" | sed '/./,$!d' |
+  while IFS= read -r line; do
+    if [[ "$line" =~ ^[[:space:]]*# ]]; then printf '%s%s%s\n' "$C_GREEN" "$line" "$C_RESET"
+    else printf '%s\n' "$line"; fi
+  done
+  hr 60
+  printf '%sApply it with: ckad solve%s\n' "$C_GREY" "$C_RESET"
+}
+
+cmd_solve() {
+  if exam_active && ! exam_assist; then die "Not during a realistic exam."; fi
+  local id; id=$(task_or_current "${1:-}") || exit 1
+  info "Applying the reference solution for $id..."
+  if scenario_solve "$id"; then ok "Done. Verify with: ckad check"
+  else err "solve.sh failed; log: $LOG_DIR/$id.log"; tail -n 15 "$LOG_DIR/$id.log" >&2; exit 1; fi
+}
+
+cmd_reset() {
+  local arg="${1:-}"
+  if [ "$arg" = --all ]; then
+    exam_active && die "An exam is in progress (ckad exam abort)."
+    confirm "Remove the resources of ALL scenarios?" || [ "${2:-}" = --yes ] || return 0
+    mapfile -t ids < <(scenario_ids)
+    info "Cleaning up ${#ids[@]} scenarios..."
+    scenario_cleanup_many "${ids[@]}"
+    practice_clear
+    ok "Cluster cleaned."
+    return
+  fi
+  local id; id=$(task_or_current "$arg") || exit 1
+  info "Removing resources of $id..."
+  scenario_cleanup_many "$id"
+  [ "$(practice_current)" = "$id" ] && practice_clear
+  ok "Done."
+}
+
+cmd_status() {
+  if exam_active; then
+    exam_list
+  elif [ -n "$(practice_current)" ]; then
+    local id; id=$(practice_current)
+    print_task_header "$id" "PRACTICE"
+    printf '%sckad question · ckad check · ckad hint · ckad solution · ckad reset%s\n' "$C_GREY" "$C_RESET"
+  else
+    info "Nothing in progress. ckad list · ckad random · ckad exam start"
+  fi
+}
+
+cmd_stats() {
+  local best; best=$(best_scores)
+  printf '%sYour progress%s\n' "$C_BOLD" "$C_RESET"
+  hr 70
+  local d total passed tried label
+  for d in $(domain_ids); do
+    total=$(catalog | jq --arg d "$d" '[.[] | select(.domain == $d)] | length')
+    passed=$(catalog | jq --arg d "$d" --argjson b "$best" '[.[] | select(.domain == $d and ($b[.id] // 0) >= 100)] | length')
+    tried=$(catalog | jq --arg d "$d" --argjson b "$best" '[.[] | select(.domain == $d and $b[.id] != null)] | length')
+    label=$(domain_label "$d")
+    printf '  %-46s %s%s%s %2s/%-2s passed %s(%s tried)%s\n' "${label:0:46}" "$C_GREEN" "$(bar "$passed" "$total" 12)" "$C_RESET" "$passed" "$total" "$C_GREY" "$tried" "$C_RESET"
+  done
+  hr 70
+  if [ -s "$EXAMS_FILE" ]; then
+    printf '%sMock exams%s\n' "$C_BOLD" "$C_RESET"
+    jq -r '[(.finished_at | strftime("%Y-%m-%d %H:%M")), (.score|tostring), (if .passed then "PASSED" else "not passed" end), (.tasks|length|tostring)] | @tsv' "$EXAMS_FILE" | tail -n 8 |
+    while IFS=$'\t' read -r when score verdict n; do
+      printf '  %s  %5s%%  %-10s %s tasks\n' "$when" "$score" "$verdict" "$n"
+    done
+  else
+    printf '  %sNo mock exam yet: ckad exam start%s\n' "$C_GREY" "$C_RESET"
+  fi
+}
+
+cmd_exam() {
+  local sub="${1:-list}"; shift || true
+  case "$sub" in
+    start)          exam_start "$@" ;;
+    list|status|ls) exam_list ;;
+    next|n)         exam_step 1 ;;
+    prev|p)         exam_step -1 ;;
+    goto|g)         exam_goto "${1:-}" ;;
+    flag|f)         exam_flag "$@" ;;
+    pause)          exam_pause ;;
+    resume)         exam_resume ;;
+    toggle-pause)   exam_toggle_pause ;;
+    question|q)     require_exam; exam_show_current ;;
+    end)            exam_end "$@" ;;
+    report)         exam_last_report ;;
+    abort)          exam_abort "$@" ;;
+    *) die "Unknown exam command '$sub'. See: ckad help" ;;
+  esac
+}
+
+cmd_cluster() {
+  local sub="${1:-status}"; shift || true
+  case "$sub" in
+    up|init|ensure) cluster_up "$@" ;;
+    status)         cluster_status ;;
+    down|destroy)   cluster_down "$@" ;;
+    images)         cluster_images ;;
+    addons)         cluster_addons ;;
+    *) die "Usage: ckad cluster up|status|down|images|addons" ;;
+  esac
+}
+
+# validate <id...|--all> - developer pipeline: prepare, expect <100, solve,
+# expect 100, prepare again (idempotency), clean up.
+cmd_validate() {
+  local ids=() id failed=() r1 r2 jobs=1 args=()
+  while [ "$#" -gt 0 ]; do
+    case "$1" in -j|--jobs) jobs="$2"; shift ;; *) args+=("$1") ;; esac
+    shift
+  done
+  if [ "${args[0]:-}" = --all ]; then mapfile -t ids < <(scenario_ids); else
+    for a in "${args[@]}"; do ids+=("$(resolve_scenario "$a")") || exit 1; done; fi
+  [ "${#ids[@]}" -gt 0 ] || die "Usage: ckad validate [--jobs N] <id...|--all>"
+  # Scenarios use disjoint namespaces, so they can be validated side by side.
+  if [ "$jobs" -gt 1 ] && [ "${#ids[@]}" -gt 1 ]; then
+    local out
+    out=$(printf '%s\n' "${ids[@]}" | xargs -P "$jobs" -I{} bash -c 'o=$(CKAD_VALIDATE_CHILD=1 "$0" validate "$1" 2>&1); printf "%s\n" "$o"' "$CKAD_HOME/ckad" {} | tee /dev/stderr)
+    echo
+    mapfile -t failed < <(grep -F 'FAIL' <<<"$out" | awk '{print $1}')
+    if [ "${#failed[@]}" -eq 0 ]; then ok "All ${#ids[@]} scenario(s) valid."; else err "Failed: ${failed[*]}"; return 1; fi
+    return 0
+  fi
+  for id in "${ids[@]}"; do
+    printf '%-30s ' "$id"
+    scenario_cleanup_many "$id"
+    if ! scenario_prepare "$id"; then printf '%sFAIL%s setup\n' "$C_RED" "$C_RESET"; failed+=("$id"); continue; fi
+    r1=$(scenario_grade "$id" | jq -r '"\(.earned_points)/\(.total_points)"')
+    if [ "${r1%%/*}" = "${r1##*/}" ]; then printf '%sFAIL%s passes before solving (%s)\n' "$C_RED" "$C_RESET" "$r1"; failed+=("$id"); continue; fi
+    if ! scenario_solve "$id"; then printf '%sFAIL%s solve.sh\n' "$C_RED" "$C_RESET"; failed+=("$id"); continue; fi
+    local g; g=$(scenario_grade "$id"); r2=$(jq -r '"\(.earned_points)/\(.total_points)"' <<<"$g")
+    if [ "$r2" != "100/100" ]; then
+      printf '%sFAIL%s after solve %s\n' "$C_RED" "$C_RESET" "$r2"
+      jq -r '.checks[] | select(.passed | not) | "    ✘ \(.name): \(.reason)"' <<<"$g"
+      failed+=("$id"); continue
+    fi
+    scenario_cleanup_many "$id"
+    if ! scenario_prepare "$id"; then printf '%sFAIL%s re-setup\n' "$C_RED" "$C_RESET"; failed+=("$id"); continue; fi
+    [ "${CKAD_VALIDATE_KEEP:-}" = 1 ] || scenario_cleanup_many "$id"
+    printf '%sok%s   before %s · after %s\n' "$C_GREEN" "$C_RESET" "$r1" "$r2"
+  done
+  if [ -n "${CKAD_VALIDATE_CHILD:-}" ]; then [ "${#failed[@]}" -eq 0 ]; return; fi
+  echo
+  if [ "${#failed[@]}" -eq 0 ]; then ok "All ${#ids[@]} scenario(s) valid."; else err "Failed: ${failed[*]}"; return 1; fi
+}
+
+cmd_welcome() {
+  printf '%s╭─ CKAD simulator ──────────────────────────────────────────╮%s\n' "$C_MAGENTA" "$C_RESET"
+  printf '%s│%s  Question on the left, your terminal here.                 %s│%s\n' "$C_MAGENTA" "$C_RESET" "$C_MAGENTA" "$C_RESET"
+  printf '%s│%s  %sckad exam start%s  mock exam   %sckad random%s  practice task   %s│%s\n' "$C_MAGENTA" "$C_RESET" "$C_CYAN" "$C_RESET" "$C_CYAN" "$C_RESET" "$C_MAGENTA" "$C_RESET"
+  printf '%s│%s  %sckad list%s        scenarios   %sckad help%s    all commands    %s│%s\n' "$C_MAGENTA" "$C_RESET" "$C_CYAN" "$C_RESET" "$C_CYAN" "$C_RESET" "$C_MAGENTA" "$C_RESET"
+  printf '%s│%s  Ctrl-b m menu · Ctrl-b z zoom shell · Ctrl-b q quit       %s│%s\n' "$C_MAGENTA" "$C_RESET" "$C_MAGENTA" "$C_RESET"
+  printf '%s╰───────────────────────────────────────────────────────────╯%s\n' "$C_MAGENTA" "$C_RESET"
+  printf '%sk=kubectl · $do="--dry-run=client -o yaml" · $now="--force --grace-period 0"%s\n' "$C_GREY" "$C_RESET"
+  cluster_reachable || warn "Cluster not reachable yet: ckad cluster up"
+}
+
+# Exam navigation shortcuts only make sense while an exam runs.
+nav() { exam_active || die "No exam in progress (in practice mode use: ckad start <id>)."; cmd_exam "$@"; }
+
+main() {
+  local cmd="${1:-help}"; shift || true
+  case "$cmd" in
+    help|-h|--help) usage ;;
+    list|ls)        cmd_list "$@" ;;
+    start|s)        cmd_start "$@" ;;
+    random|r)       cmd_start random --domain "${1:-}" ;;
+    question|q)     cmd_question "$@" ;;
+    check|c)        cmd_check "$@" ;;
+    hint|h)         cmd_hint "$@" ;;
+    solution)       cmd_solution "$@" ;;
+    solve)          cmd_solve "$@" ;;
+    reset)          cmd_reset "$@" ;;
+    status|st)      cmd_status ;;
+    stats)          cmd_stats ;;
+    exam|e)         cmd_exam "$@" ;;
+    next|n)         nav next ;;
+    prev|p)         nav prev ;;
+    goto|g)         nav goto "$@" ;;
+    flag|f)         nav flag "$@" ;;
+    cluster)        cmd_cluster "$@" ;;
+    doctor)         doctor ;;
+    validate)       cmd_validate "$@" ;;
+    ids)            scenario_ids ;;          # used by shell completion
+    domains)        domain_ids ;;
+    welcome)        cmd_welcome ;;
+    version)        echo "ckad-harness 1.0 (Kubernetes $CKAD_K8S_VERSION)" ;;
+    *) err "Unknown command '$cmd'."; echo; usage; exit 1 ;;
+  esac
+}
+
+main "$@"

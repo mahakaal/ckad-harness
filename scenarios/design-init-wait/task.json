@@ -1,0 +1,19 @@
+{
+  "id": "design-init-wait",
+  "title": "Pod stuck in Init waits for a Service",
+  "domain": "design",
+  "topic": "init-container",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 6,
+  "namespaces": ["design-init-wait"],
+  "hints": [
+    "`kubectl -n design-init-wait get pod api` shows `Init:0/2`; `kubectl -n design-init-wait logs api -c wait-dns` shows what it waits for.",
+    "`kubectl -n design-init-wait describe pod api` lists both init containers and their commands.",
+    "`kubectl -n design-init-wait create service clusterip cache-svc --tcp=6379:6379 $do > svc.yaml`, then set the selector to both labels; check with `kubectl get endpointslices`."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/concepts/workloads/pods/init-containers/",
+    "https://kubernetes.io/docs/concepts/services-networking/service/"
+  ]
+}

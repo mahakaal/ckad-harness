@@ -1,0 +1,19 @@
+{
+  "id": "design-pv-static",
+  "title": "Static hostPath PersistentVolume and claim",
+  "domain": "design",
+  "topic": "volumes",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 8,
+  "namespaces": ["design-pv-static"],
+  "hints": [
+    "Copy the PV and PVC examples from the docs page “Configure a Pod to Use a PersistentVolume for Storage” (search “hostPath PersistentVolume”).",
+    "A PV is cluster-scoped (no namespace). Bind the claim explicitly with `spec.volumeName: design-pv-static-data` and the same `storageClassName: manual`.",
+    "`kubectl get pv,pvc -n design-pv-static` must show STATUS Bound on both, then `kubectl -n design-pv-static exec audit-writer -- cat /audit/audit.log`."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/tasks/configure-pod-container/configure-persistent-volume-storage/",
+    "https://kubernetes.io/docs/concepts/storage/persistent-volumes/"
+  ]
+}

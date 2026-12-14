@@ -1,0 +1,20 @@
+{
+  "id": "design-job-fix",
+  "title": "Fix and recreate a failed Job",
+  "domain": "design",
+  "topic": "job",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 7,
+  "namespaces": ["design-job-fix"],
+  "hints": [
+    "`kubectl -n design-job-fix describe job db-migrate` shows `BackoffLimitExceeded`; `kubectl -n design-job-fix logs -l job-name=db-migrate` shows why the container failed.",
+    "The pod template of a Job is immutable: `kubectl get job db-migrate -o yaml > job.yaml`, edit it, then `kubectl replace --force -f job.yaml`.",
+    "Remove `status`, `metadata.uid`, `metadata.resourceVersion`, `metadata.creationTimestamp` and the generated `controller-uid` / `batch.kubernetes.io/controller-uid` labels and selector before re-creating, or write a clean manifest.",
+    "`ttlSecondsAfterFinished` and `backoffLimit` belong to the Job `spec`."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/concepts/workloads/controllers/job/#pod-backoff-failure-policy",
+    "https://kubernetes.io/docs/concepts/workloads/controllers/ttlafterfinished/"
+  ]
+}

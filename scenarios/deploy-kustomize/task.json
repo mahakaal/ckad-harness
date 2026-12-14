@@ -1,0 +1,19 @@
+{
+  "id": "deploy-kustomize",
+  "title": "Kustomize production overlay",
+  "domain": "deploy",
+  "topic": "kustomize",
+  "difficulty": "hard",
+  "weight": 8,
+  "minutes": 8,
+  "namespaces": [
+    "kustomize-prod"
+  ],
+  "hints": [
+    "Overlay fields: `resources`, `namespace`, `replicas` (name/count), `images` (name/newTag), `labels` (or the older `commonLabels`).",
+    "Preview with `kubectl kustomize <dir>`, apply with `kubectl apply -k <dir>`."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/"
+  ]
+}

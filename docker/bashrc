@@ -1,0 +1,34 @@
+# /etc/ckad/bashrc - shell setup that mirrors what you would configure on
+# exam day. Sourced from ~/.bashrc.
+
+[ -f /usr/share/bash-completion/bash_completion ] && . /usr/share/bash-completion/bash_completion
+source <(kubectl completion bash)
+source <(helm completion bash 2>/dev/null)
+alias k=kubectl
+complete -o default -F __start_kubectl k
+
+export do="--dry-run=client -o yaml"      # k run web --image=nginx $do > pod.yaml
+export now="--force --grace-period 0"      # k delete pod web $now
+
+# kubens-like helper: kn <namespace>
+kn() { kubectl config set-context --current --namespace="$1" >/dev/null && echo "namespace: $1"; }
+
+# ckad completion: commands, then scenario ids / domains.
+_ckad_complete() {
+  local cur prev cmds
+  cur="${COMP_WORDS[COMP_CWORD]}"; prev="${COMP_WORDS[COMP_CWORD-1]}"
+  cmds="list start random question check hint solution solve reset status stats exam next prev goto flag cluster doctor help"
+  case "$prev" in
+    ckad)   COMPREPLY=($(compgen -W "$cmds" -- "$cur")) ;;
+    start|reset|question|check|hint|solution|solve|validate)
+            COMPREPLY=($(compgen -W "random $(ckad ids 2>/dev/null)" -- "$cur")) ;;
+    list|random|--domain) COMPREPLY=($(compgen -W "$(ckad domains 2>/dev/null)" -- "$cur")) ;;
+    exam)   COMPREPLY=($(compgen -W "start list next prev goto flag pause resume end report abort" -- "$cur")) ;;
+    cluster) COMPREPLY=($(compgen -W "up status down images addons" -- "$cur")) ;;
+  esac
+}
+complete -F _ckad_complete ckad
+
+# Prompt: context namespace in colour, e.g.  ckad [default] ~ $
+_ckad_ns() { kubectl config view --minify -o 'jsonpath={..namespace}' 2>/dev/null || true; }
+PS1='\[\e[35m\]ckad\[\e[0m\] \[\e[36m\][$(_ckad_ns)]\[\e[0m\] \w \$ '

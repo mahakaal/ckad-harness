@@ -1,0 +1,21 @@
+{
+  "id": "network-netpol-egress",
+  "title": "Restrict egress of a client pod",
+  "domain": "network",
+  "topic": "netpol",
+  "difficulty": "hard",
+  "weight": 8,
+  "minutes": 9,
+  "namespaces": [
+    "network-netpol-egress"
+  ],
+  "hints": [
+    "`podSelector: {matchLabels: {app: client}}` with `policyTypes: [Egress]` makes every egress not listed in `egress` blocked.",
+    "Once egress is restricted, DNS lookups fail too: allow UDP and TCP 53 to `namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: kube-system}}` + `podSelector: {matchLabels: {k8s-app: kube-dns}}` in the SAME `to` element.",
+    "Test: `kubectl -n network-netpol-egress exec client -- nc -z -w 3 db 6379` (should work) and `... nc -z -w 3 web 80` (should fail)."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+    "https://kubernetes.io/docs/concepts/services-networking/network-policies/#behavior-of-to-and-from-selectors"
+  ]
+}

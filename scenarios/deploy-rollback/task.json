@@ -1,0 +1,20 @@
+{
+  "id": "deploy-rollback",
+  "title": "Roll back a broken rollout",
+  "domain": "deploy",
+  "topic": "rollback",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 6,
+  "namespaces": [
+    "rollback-ns"
+  ],
+  "hints": [
+    "`kubectl rollout history deploy/shop` lists the revisions with their change-cause.",
+    "`kubectl rollout history deploy/shop --revision=N` shows the pod template (and image) of revision N.",
+    "`kubectl rollout undo deploy/shop` goes back one revision; `--to-revision=N` picks one."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#rolling-back-a-deployment"
+  ]
+}

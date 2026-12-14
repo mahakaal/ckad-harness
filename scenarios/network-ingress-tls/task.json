@@ -1,0 +1,23 @@
+{
+  "id": "network-ingress-tls",
+  "title": "Ingress with TLS, Exact path and default backend",
+  "domain": "network",
+  "topic": "ingress",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 7,
+  "namespaces": [
+    "network-ingress-tls"
+  ],
+  "hints": [
+    "`kubectl -n network-ingress-tls get secret,svc` shows the TLS Secret and the Service ports.",
+    "Imperative start: `kubectl -n network-ingress-tls create ingress portal --class=nginx --rule='portal.ckad.local/*=portal-web:80,tls=portal-tls' --rule='portal.ckad.local/healthz=portal-health:8080' --default-backend=portal-default:80 --dry-run=client -o yaml > ing.yaml`",
+    "In `--rule`, a path ending in `*` becomes `pathType: Prefix`, otherwise `Exact`.",
+    "TLS lives in `spec.tls: [{hosts: [portal.ckad.local], secretName: portal-tls}]`; the default backend in `spec.defaultBackend.service`."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/concepts/services-networking/ingress/#tls",
+    "https://kubernetes.io/docs/concepts/services-networking/ingress/#default-backend",
+    "https://kubernetes.io/docs/concepts/services-networking/ingress/#path-types"
+  ]
+}

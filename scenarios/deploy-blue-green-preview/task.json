@@ -1,0 +1,22 @@
+{
+  "id": "deploy-blue-green-preview",
+  "title": "Blue/green with a preview Service",
+  "domain": "deploy",
+  "topic": "blue-green",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 7,
+  "namespaces": [
+    "deploy-blue-green-preview"
+  ],
+  "hints": [
+    "Copy the blue Deployment: `kubectl get deploy web-blue -o yaml > green.yaml`, change name, labels, selector and image.",
+    "`kubectl expose deploy web-green --name=web-preview --port=80` creates a Service whose selector is the green pod labels.",
+    "Switch traffic with `kubectl patch svc web -p '{\"spec\":{\"selector\":{\"app\":\"web\",\"version\":\"green\"}}}'`.",
+    "Verify with `kubectl get endpointslices -l kubernetes.io/service-name=web -o wide` and `kubectl get pods -o wide -l version=green`."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/concepts/services-networking/service/#defining-a-service",
+    "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+  ]
+}

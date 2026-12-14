@@ -1,0 +1,21 @@
+{
+  "id": "observe-debug-ephemeral",
+  "title": "Debug with an ephemeral container",
+  "domain": "observe",
+  "topic": "debug",
+  "difficulty": "hard",
+  "weight": 8,
+  "minutes": 8,
+  "namespaces": [
+    "observe-debug-ephemeral"
+  ],
+  "hints": [
+    "`kubectl debug -it <pod> --image=busybox:1.36 --target=app -c debugger` adds an ephemeral container that shares the process namespace of `app`.",
+    "Inside it, `ps` lists the processes of `app`; the target's filesystem is visible under `/proc/1/root/`.",
+    "Non-interactive: `kubectl debug <pod> --image=busybox:1.36 --target=app -c debugger -- sh -c 'cat /proc/1/root/etc/app/build-id'`, then `kubectl logs <pod> -c debugger`."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/#ephemeral-container",
+    "https://kubernetes.io/docs/concepts/workloads/pods/ephemeral-containers/"
+  ]
+}

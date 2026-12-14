@@ -1,0 +1,19 @@
+{
+  "id": "design-sidecar-classic",
+  "title": "Web server sidecar for a report generator",
+  "domain": "design",
+  "topic": "multi-container",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 7,
+  "namespaces": ["design-sidecar-classic"],
+  "hints": [
+    "`kubectl -n design-sidecar-classic edit deploy reporter`: add a second item under `spec.template.spec.containers`.",
+    "Reuse the existing `reports` volume: the new container only needs a `volumeMounts` entry with `readOnly: true`.",
+    "`kubectl -n design-sidecar-classic expose deploy reporter --port=80 --target-port=80`, then test with `kubectl run t --rm -it --image=busybox:1.36 -- wget -qO- reporter`."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/concepts/workloads/pods/#how-pods-manage-multiple-containers",
+    "https://kubernetes.io/docs/tasks/access-application-cluster/communicate-containers-same-pod-shared-volume/"
+  ]
+}

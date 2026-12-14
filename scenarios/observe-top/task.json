@@ -1,0 +1,21 @@
+{
+  "id": "observe-top",
+  "title": "Find resource-hungry pods with kubectl top",
+  "domain": "observe",
+  "topic": "metrics",
+  "difficulty": "easy",
+  "weight": 4,
+  "minutes": 4,
+  "namespaces": [
+    "observe-top"
+  ],
+  "hints": [
+    "`kubectl -n observe-top top pods` shows CPU (cores) and MEMORY (bytes) per pod.",
+    "`kubectl -n observe-top top pods --sort-by=memory` and `--sort-by=cpu` put the largest first.",
+    "`kubectl -n observe-top top pods --sort-by=cpu --no-headers | head -1 | awk '{print $1}'`"
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_top/kubectl_top_pod/",
+    "https://kubernetes.io/docs/tasks/debug/debug-cluster/resource-metrics-pipeline/"
+  ]
+}

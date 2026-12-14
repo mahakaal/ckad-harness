@@ -1,0 +1,20 @@
+{
+  "id": "deploy-canary",
+  "title": "Canary release with labels",
+  "domain": "deploy",
+  "topic": "canary",
+  "difficulty": "hard",
+  "weight": 8,
+  "minutes": 8,
+  "namespaces": [
+    "canary-ns"
+  ],
+  "hints": [
+    "A Service sends traffic to every ready pod matching its selector, whatever Deployment created it.",
+    "Copy `web-stable` (`kubectl get deploy web-stable -o yaml`), rename it and change the `track` label in selector and template.",
+    "Traffic split = replica ratio: 4 stable + 1 canary ≈ 20%."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/concepts/workloads/management/#canary-deployments"
+  ]
+}

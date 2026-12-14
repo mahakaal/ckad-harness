@@ -1,0 +1,22 @@
+{
+  "id": "network-service-expose-types",
+  "title": "Expose a Deployment three ways",
+  "domain": "network",
+  "topic": "service",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 7,
+  "namespaces": [
+    "network-service-expose-types"
+  ],
+  "hints": [
+    "`kubectl -n network-service-expose-types expose deploy web --name=web-internal --port=8081 --target-port=80`",
+    "For a fixed nodePort: `kubectl expose ... --type=NodePort --dry-run=client -o yaml > np.yaml`, add `nodePort: 31481` under the port, then apply.",
+    "Change a type in place: `kubectl -n network-service-expose-types patch svc web-legacy -p '{\"spec\":{\"type\":\"NodePort\"}}'` (or `kubectl edit`).",
+    "Test a NodePort from the node: `docker exec ckad-sim-worker curl -s http://<node-InternalIP>:31481`"
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/concepts/services-networking/service/#publishing-services-service-types",
+    "https://kubernetes.io/docs/concepts/services-networking/service/#type-nodeport"
+  ]
+}

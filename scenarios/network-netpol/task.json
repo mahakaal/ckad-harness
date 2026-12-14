@@ -1,0 +1,20 @@
+{
+  "id": "network-netpol",
+  "title": "NetworkPolicies for a 3-tier app",
+  "domain": "network",
+  "topic": "netpol",
+  "difficulty": "hard",
+  "weight": 8,
+  "minutes": 9,
+  "namespaces": [
+    "netpol-ns"
+  ],
+  "hints": [
+    "A policy with `podSelector: {}` and `policyTypes: [Ingress]` but no `ingress` rules denies all incoming traffic.",
+    "Policies add up: the allow rules work on top of the default deny.",
+    "Test from a labelled pod: `kubectl run t --rm -it --image=busybox:1.36 -l app=frontend -- wget -qO- -T2 api`"
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+  ]
+}

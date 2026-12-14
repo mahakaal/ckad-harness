@@ -1,0 +1,21 @@
+{
+  "id": "observe-deprecated-api",
+  "title": "Migrate removed API versions",
+  "domain": "observe",
+  "topic": "deprecated-api",
+  "difficulty": "hard",
+  "weight": 8,
+  "minutes": 9,
+  "namespaces": [
+    "api-ns"
+  ],
+  "hints": [
+    "`kubectl api-resources | grep -i -e deploy -e ingress -e horizontal` shows the served versions.",
+    "`apps/v1` Deployments require `spec.selector.matchLabels` matching the template labels.",
+    "`networking.k8s.io/v1` Ingress: `pathType` is required and the backend becomes `service: {name, port: {number}}`.",
+    "Check with `kubectl apply --dry-run=server -f legacy.yaml` before applying."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/reference/using-api/deprecation-guide/"
+  ]
+}

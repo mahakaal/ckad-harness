@@ -1,0 +1,11 @@
+" YAML-friendly vim, the usual exam-day setup.
+set nocompatible
+syntax on
+set expandtab tabstop=2 shiftwidth=2 softtabstop=2
+set autoindent
+set number
+set ruler
+set backspace=indent,eol,start
+set mouse=
+filetype plugin indent on
+autocmd FileType yaml setlocal ts=2 sts=2 sw=2 expandtab

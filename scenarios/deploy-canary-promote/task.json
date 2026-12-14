@@ -1,0 +1,22 @@
+{
+  "id": "deploy-canary-promote",
+  "title": "Canary: weight by replicas, then promote",
+  "domain": "deploy",
+  "topic": "canary",
+  "difficulty": "hard",
+  "weight": 8,
+  "minutes": 8,
+  "namespaces": [
+    "deploy-canary-promote"
+  ],
+  "hints": [
+    "Traffic is split by pod count: 30% of 10 pods means 3 canary pods and 7 stable pods (`kubectl scale deploy/... --replicas=N`).",
+    "Compare the two pod templates: `kubectl -n deploy-canary-promote get deploy checkout-canary -o yaml` (image and env).",
+    "Promote with `kubectl set image deploy/checkout-stable app=...` and `kubectl set env deploy/checkout-stable ...`, then scale stable to 10 and canary to 0.",
+    "Check the Service with `kubectl get endpointslices -l kubernetes.io/service-name=checkout -o wide`."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/concepts/workloads/management/#canary-deployments",
+    "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_scale/"
+  ]
+}

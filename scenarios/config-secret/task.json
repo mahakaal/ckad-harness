@@ -1,0 +1,21 @@
+{
+  "id": "config-secret",
+  "title": "Secrets as env, volume and decoding",
+  "domain": "config",
+  "topic": "secret",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 7,
+  "namespaces": [
+    "secret-ns"
+  ],
+  "hints": [
+    "Quote the password in the shell: `--from-literal='password=S3cr3t!'` (the `!` is special in bash).",
+    "`env[].valueFrom.secretKeyRef`, and `volumes[].secret.secretName` + `readOnly: true` on the mount.",
+    "`kubectl get secret api-token -o jsonpath='{.data.token}' | base64 -d`"
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/concepts/configuration/secret/",
+    "https://kubernetes.io/docs/tasks/inject-data-application/distribute-credentials-secure/"
+  ]
+}

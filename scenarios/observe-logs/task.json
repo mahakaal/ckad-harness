@@ -1,0 +1,20 @@
+{
+  "id": "observe-logs",
+  "title": "Find the crashing pod in the logs",
+  "domain": "observe",
+  "topic": "logs",
+  "difficulty": "easy",
+  "weight": 4,
+  "minutes": 5,
+  "namespaces": [
+    "logs-ns"
+  ],
+  "hints": [
+    "`kubectl -n logs-ns get pods` — look at STATUS and RESTARTS.",
+    "`kubectl logs <pod> --previous` shows the log of the last crashed container.",
+    "`kubectl logs <pod> | grep ^ERROR > /opt/course/observe-logs/error.txt`"
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_logs/"
+  ]
+}

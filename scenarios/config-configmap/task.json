@@ -1,0 +1,20 @@
+{
+  "id": "config-configmap",
+  "title": "ConfigMap as env and file",
+  "domain": "config",
+  "topic": "configmap",
+  "difficulty": "easy",
+  "weight": 4,
+  "minutes": 6,
+  "namespaces": [
+    "cm-ns"
+  ],
+  "hints": [
+    "`kubectl create cm app-settings --from-literal=K=V --from-file=app.properties=<path>`",
+    "`envFrom` would also import `app.properties`: reference the two literal keys one by one with `valueFrom.configMapKeyRef`.",
+    "Mount one key: `volumes[].configMap.items: [{key: app.properties, path: app.properties}]`."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/tasks/configure-pod-container/configure-pod-configmap/"
+  ]
+}

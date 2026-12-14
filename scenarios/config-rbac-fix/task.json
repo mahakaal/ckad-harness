@@ -1,0 +1,20 @@
+{
+  "id": "config-rbac-fix",
+  "title": "Fix a broken Role and RoleBinding",
+  "domain": "config",
+  "topic": "rbac",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 7,
+  "namespaces": ["config-rbac-fix"],
+  "hints": [
+    "Find what the pods run as: `kubectl -n config-rbac-fix get deploy reporter -o jsonpath='{.spec.template.spec.serviceAccountName}'`.",
+    "`kubectl -n config-rbac-fix describe role reporter-role` and `describe rolebinding reporter-binding` show the rules and subjects.",
+    "`kubectl edit role reporter-role` / `kubectl edit rolebinding reporter-binding` (subjects can be edited, roleRef cannot).",
+    "Test: `kubectl auth can-i list configmaps -n config-rbac-fix --as=system:serviceaccount:config-rbac-fix:reporter`"
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
+    "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_auth/kubectl_auth_can-i/"
+  ]
+}

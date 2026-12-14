@@ -1,0 +1,20 @@
+{
+  "id": "config-serviceaccount-token",
+  "title": "ServiceAccount without automount, projected token with audience",
+  "domain": "config",
+  "topic": "serviceaccount",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 7,
+  "namespaces": ["config-serviceaccount-token"],
+  "hints": [
+    "`kubectl create sa metrics-agent`, then `kubectl patch sa metrics-agent -p '{\"automountServiceAccountToken\": false}'`.",
+    "A projected volume: `projected: {sources: [{serviceAccountToken: {audience: vault.ckad.io, expirationSeconds: 3600, path: token}}]}`.",
+    "With automount disabled on the SA, the pod gets no default token under /var/run/secrets/kubernetes.io/serviceaccount.",
+    "Check: `kubectl exec agent -- cat /var/run/secrets/vault/token`"
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/",
+    "https://kubernetes.io/docs/concepts/storage/projected-volumes/#serviceaccounttoken"
+  ]
+}

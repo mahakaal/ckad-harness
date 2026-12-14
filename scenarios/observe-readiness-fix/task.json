@@ -1,0 +1,21 @@
+{
+  "id": "observe-readiness-fix",
+  "title": "Service without ready endpoints",
+  "domain": "observe",
+  "topic": "probes-fix",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 7,
+  "namespaces": [
+    "observe-readiness-fix"
+  ],
+  "hints": [
+    "`kubectl -n observe-readiness-fix get endpointslices -l kubernetes.io/service-name=inventory` shows no ready endpoints.",
+    "`kubectl -n observe-readiness-fix describe pod <pod>`: the Events show `Readiness probe failed` with the URL that is probed.",
+    "nginx listens on port 80 and serves `/index.html`; fix both `path` and `port` of the readinessProbe with `kubectl edit deploy inventory`."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/",
+    "https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/"
+  ]
+}

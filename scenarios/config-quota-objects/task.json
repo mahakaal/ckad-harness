@@ -1,0 +1,19 @@
+{
+  "id": "config-quota-objects",
+  "title": "ResourceQuota on object counts",
+  "domain": "config",
+  "topic": "quota",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 7,
+  "namespaces": ["config-quota-objects"],
+  "hints": [
+    "`kubectl create quota object-limits --hard=configmaps=4,secrets=2,services=2,persistentvolumeclaims=1,services.nodeports=0`",
+    "Every namespace already holds ConfigMap `kube-root-ca.crt`; it counts against the quota (`kubectl describe quota`).",
+    "`kubectl create service nodeport web-np --tcp=80:80 2> /opt/course/config-quota-objects/nodeport-error.txt` captures the error."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/concepts/policy/resource-quotas/#object-count-quota",
+    "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_create/kubectl_create_quota/"
+  ]
+}

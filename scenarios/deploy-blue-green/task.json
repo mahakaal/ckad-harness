@@ -1,0 +1,20 @@
+{
+  "id": "deploy-blue-green",
+  "title": "Blue/green switch",
+  "domain": "deploy",
+  "topic": "blue-green",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 7,
+  "namespaces": [
+    "bluegreen-ns"
+  ],
+  "hints": [
+    "Create green with different `version` label, wait for `kubectl rollout status`.",
+    "Switch with `kubectl -n bluegreen-ns edit svc app` (or `kubectl patch svc app -p '{\"spec\":{\"selector\":{...}}}'`).",
+    "`kubectl scale deploy app-blue --replicas=0`"
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/concepts/services-networking/service/"
+  ]
+}

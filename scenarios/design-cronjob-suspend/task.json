@@ -1,0 +1,19 @@
+{
+  "id": "design-cronjob-suspend",
+  "title": "Suspend and reschedule a CronJob",
+  "domain": "design",
+  "topic": "cronjob",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 6,
+  "namespaces": ["design-cronjob-suspend"],
+  "hints": [
+    "`kubectl -n design-cronjob-suspend patch cronjob log-rotate -p '{\"spec\":{\"suspend\":true}}'` stops new runs at once.",
+    "`kubectl -n design-cronjob-suspend edit cronjob log-rotate`: `schedule`, `timeZone`, `startingDeadlineSeconds`, `successfulJobsHistoryLimit` and `failedJobsHistoryLimit` are all fields of the CronJob `spec`.",
+    "Jobs created by the CronJob have an ownerReference to it: `kubectl -n design-cronjob-suspend get jobs` then `kubectl delete job ...`."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/",
+    "https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/#time-zones"
+  ]
+}

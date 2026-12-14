@@ -1,0 +1,19 @@
+{
+  "id": "design-init-container",
+  "title": "Init container prepares content",
+  "domain": "design",
+  "topic": "init-container",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 6,
+  "namespaces": [
+    "init-ns"
+  ],
+  "hints": [
+    "`kubectl run web --image=nginx:1.27 $do > web.yaml`, then add `initContainers` and `volumes`.",
+    "Both containers mount the same `emptyDir` volume, each at its own path."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/concepts/workloads/pods/init-containers/"
+  ]
+}

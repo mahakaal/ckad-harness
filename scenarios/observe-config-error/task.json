@@ -1,0 +1,19 @@
+{
+  "id": "observe-config-error",
+  "title": "CreateContainerConfigError",
+  "domain": "observe",
+  "topic": "troubleshoot-config",
+  "difficulty": "easy",
+  "weight": 4,
+  "minutes": 5,
+  "namespaces": [
+    "cfgerr-ns"
+  ],
+  "hints": [
+    "`kubectl -n cfgerr-ns describe pod -l app=notifier`: the event names what is missing.",
+    "`kubectl create configmap <name> --from-literal=KEY=value ...`"
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/tasks/configure-pod-container/configure-pod-configmap/"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "config-resources-multicontainer",
+  "title": "Guaranteed QoS for a two-container Pod",
+  "domain": "config",
+  "topic": "resources",
+  "difficulty": "easy",
+  "weight": 4,
+  "minutes": 6,
+  "namespaces": ["config-resources-multicontainer"],
+  "hints": [
+    "QoS Guaranteed: every container has cpu AND memory limits, and requests equal limits.",
+    "The QoS class of a running pod cannot change: `kubectl get pod api -o yaml > api.yaml`, edit, then `kubectl replace --force -f api.yaml`.",
+    "Check: `kubectl get pod api -o jsonpath='{.status.qosClass}'`"
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
+    "https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/",
+    "https://kubernetes.io/docs/tasks/configure-pod-container/quality-service-pod/"
+  ]
+}

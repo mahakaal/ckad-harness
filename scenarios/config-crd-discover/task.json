@@ -1,0 +1,19 @@
+{
+  "id": "config-crd-discover",
+  "title": "Discover custom resources across namespaces",
+  "domain": "config",
+  "topic": "crd",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 7,
+  "namespaces": ["config-crd-discover-red", "config-crd-discover-green", "config-crd-discover-blue"],
+  "hints": [
+    "`kubectl api-resources --api-group=config-crd-discover.ckad.io` lists the resources of one API group (NAME column = plural).",
+    "`kubectl get widgets -A --no-headers -o custom-columns=NS:.metadata.namespace,NAME:.metadata.name`",
+    "`kubectl -n config-crd-discover-green patch widget gamma --type=merge -p '{\"spec\":{\"replicas\":5}}'` (or `kubectl edit`)."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/",
+    "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_api-resources/"
+  ]
+}

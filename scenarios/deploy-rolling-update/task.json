@@ -1,0 +1,20 @@
+{
+  "id": "deploy-rolling-update",
+  "title": "Zero-downtime rolling update",
+  "domain": "deploy",
+  "topic": "rolling-update",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 6,
+  "namespaces": [
+    "rollout-ns"
+  ],
+  "hints": [
+    "`kubectl -n rollout-ns edit deploy api`: `spec.strategy.rollingUpdate` holds `maxSurge` and `maxUnavailable`; `minReadySeconds` sits directly under `spec`.",
+    "`kubectl set image deploy/api nginx=nginx:1.26` (the container is called `nginx`).",
+    "`kubectl annotate deploy api kubernetes.io/change-cause='upgrade to 1.26'`, then `kubectl rollout status`."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#rolling-update-deployment"
+  ]
+}

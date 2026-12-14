@@ -1,0 +1,19 @@
+{
+  "id": "design-adapter",
+  "title": "Adapter container that reformats logs",
+  "domain": "design",
+  "topic": "multi-container",
+  "difficulty": "hard",
+  "weight": 8,
+  "minutes": 9,
+  "namespaces": ["design-adapter"],
+  "hints": [
+    "Start from `/opt/course/design-adapter/pod.yaml`: add a second entry under `containers` and a `volumeMounts` entry for the existing `logs` volume.",
+    "A simple adapter is a loop: `while true; do sed -E 's/^[0-9]+\\|([A-Z]+)\\|(.*)$/\\1: \\2/' /logs/app.log > /logs/formatted.log; sleep 5; done`.",
+    "Check from the app container: `kubectl -n design-adapter exec metrics-app -c app -- cat /var/log/app/formatted.log`."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/concepts/workloads/pods/#how-pods-manage-multiple-containers",
+    "https://kubernetes.io/docs/concepts/storage/volumes/#emptydir"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "observe-deprecated-api-pdb",
+  "title": "Migrate PDB, CronJob and HPA off removed APIs",
+  "domain": "observe",
+  "topic": "deprecated-api",
+  "difficulty": "hard",
+  "weight": 8,
+  "minutes": 9,
+  "namespaces": [
+    "observe-deprecated-api-pdb"
+  ],
+  "hints": [
+    "`kubectl api-resources | grep -iE 'poddisruption|cronjob|horizontal'` shows the served versions (policy/v1, batch/v1, autoscaling/v2).",
+    "PodDisruptionBudget and CronJob keep their fields when moved to policy/v1 and batch/v1; only `apiVersion` changes.",
+    "autoscaling/v2: `targetAverageUtilization: 60` becomes `target: {type: Utilization, averageUtilization: 60}`.",
+    "Check with `kubectl apply --dry-run=server -f legacy.yaml` before applying."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/reference/using-api/deprecation-guide/",
+    "https://kubernetes.io/docs/tasks/run-application/configure-pdb/"
+  ]
+}

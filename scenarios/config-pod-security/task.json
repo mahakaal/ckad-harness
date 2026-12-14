@@ -1,0 +1,19 @@
+{
+  "id": "config-pod-security",
+  "title": "Pod Security Standard: restricted",
+  "domain": "config",
+  "topic": "pod-security",
+  "difficulty": "hard",
+  "weight": 8,
+  "minutes": 8,
+  "namespaces": [
+    "psa-ns"
+  ],
+  "hints": [
+    "Apply it once and read the error: it lists every violation.",
+    "restricted needs `runAsNonRoot: true` (with a non-zero user for busybox), `allowPrivilegeEscalation: false`, `capabilities.drop: [ALL]` and `seccompProfile.type: RuntimeDefault`."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted"
+  ]
+}

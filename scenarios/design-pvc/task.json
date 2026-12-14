@@ -1,0 +1,21 @@
+{
+  "id": "design-pvc",
+  "title": "PersistentVolumeClaim for a Pod",
+  "domain": "design",
+  "topic": "volumes",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 6,
+  "namespaces": [
+    "storage-ns"
+  ],
+  "hints": [
+    "There is no `kubectl create pvc`: copy a PVC example from the docs (search “PersistentVolumeClaim”).",
+    "The `standard` StorageClass uses `WaitForFirstConsumer`: the PVC stays Pending until a Pod uses it.",
+    "In the Pod: `volumes[].persistentVolumeClaim.claimName: app-data`."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/concepts/storage/persistent-volumes/#persistentvolumeclaims",
+    "https://kubernetes.io/docs/tasks/configure-pod-container/configure-persistent-volume-storage/"
+  ]
+}

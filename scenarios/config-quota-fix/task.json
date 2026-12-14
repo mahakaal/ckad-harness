@@ -1,0 +1,19 @@
+{
+  "id": "config-quota-fix",
+  "title": "Pods rejected by a quota",
+  "domain": "config",
+  "topic": "resources",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 6,
+  "namespaces": [
+    "budget-ns"
+  ],
+  "hints": [
+    "The Deployment exists but its ReplicaSet cannot create pods: `kubectl -n budget-ns describe rs`.",
+    "`kubectl set resources deploy reporter --requests=... --limits=...`"
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/concepts/policy/resource-quotas/#requests-vs-limits"
+  ]
+}

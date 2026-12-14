@@ -1,0 +1,21 @@
+{
+  "id": "config-configmap-update",
+  "title": "Update a ConfigMap and roll it out; immutable ConfigMap",
+  "domain": "config",
+  "topic": "configmap",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 7,
+  "namespaces": ["config-configmap-update"],
+  "hints": [
+    "`kubectl -n config-configmap-update edit cm web-config` (or `kubectl create cm ... --dry-run=client -o yaml | kubectl apply -f -`).",
+    "Environment variables are read only when a container starts: `kubectl -n config-configmap-update rollout restart deploy/web`.",
+    "There is no `--immutable` flag: generate YAML with `kubectl create cm web-release --from-literal=version=2.4.0 --dry-run=client -o yaml`, add `immutable: true` at top level and apply it.",
+    "Check a new pod: `kubectl -n config-configmap-update exec <pod> -- cat /etc/web/color`"
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/concepts/configuration/configmap/#configmap-immutable",
+    "https://kubernetes.io/docs/concepts/configuration/configmap/#mounted-configmaps-are-updated-automatically",
+    "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_rollout/kubectl_rollout_restart/"
+  ]
+}

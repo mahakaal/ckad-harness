@@ -1,0 +1,19 @@
+{
+  "id": "observe-liveness-fix",
+  "title": "Pods keep restarting",
+  "domain": "observe",
+  "topic": "probes-fix",
+  "difficulty": "easy",
+  "weight": 4,
+  "minutes": 5,
+  "namespaces": [
+    "crash-ns"
+  ],
+  "hints": [
+    "`kubectl -n crash-ns describe pod <pod>`: look at the Events at the bottom.",
+    "The probe checks a port and path the container does not serve."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/tasks/debug/debug-application/debug-pods/"
+  ]
+}

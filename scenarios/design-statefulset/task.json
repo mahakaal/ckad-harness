@@ -1,0 +1,19 @@
+{
+  "id": "design-statefulset",
+  "title": "StatefulSet with headless Service and per-pod storage",
+  "domain": "design",
+  "topic": "workload-types",
+  "difficulty": "hard",
+  "weight": 8,
+  "minutes": 9,
+  "namespaces": ["design-statefulset"],
+  "hints": [
+    "Copy the `nginx` + `web` example from the StatefulSet concept page: it already has a headless Service and `volumeClaimTemplates`.",
+    "Headless means `clusterIP: None`; the StatefulSet's `serviceName` must name that Service.",
+    "PVCs are named `<template>-<pod>`, e.g. `www-web-0`; check DNS with `kubectl run t --rm -it --image=busybox:1.36 -- nslookup web-0.web`."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/",
+    "https://kubernetes.io/docs/tutorials/stateful-application/basic-stateful-set/"
+  ]
+}

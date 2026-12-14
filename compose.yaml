@@ -1,0 +1,24 @@
+services:
+  ckad:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: ckad-harness:local
+    stdin_open: true
+    tty: true
+    environment:
+      - TERM=xterm-256color
+      # Local time for timers and the exam history (./sim passes the host's zone).
+      - TZ=${TZ:-UTC}
+    volumes:
+      # kind and image tasks use the host's Docker daemon.
+      - /var/run/docker.sock:/var/run/docker.sock
+      # Progress, exam history, kubeconfig and your /opt/course answers survive restarts.
+      - ckad-state:/var/lib/ckad
+      - ckad-kube:/root/.kube
+      - ckad-course:/opt/course
+
+volumes:
+  ckad-state:
+  ckad-kube:
+  ckad-course:

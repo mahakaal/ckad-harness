@@ -1,0 +1,20 @@
+{
+  "id": "config-crd",
+  "title": "Custom resources",
+  "domain": "config",
+  "topic": "crd",
+  "difficulty": "easy",
+  "weight": 4,
+  "minutes": 5,
+  "namespaces": [
+    "crd-ns"
+  ],
+  "hints": [
+    "`kubectl api-resources --api-group=data.ckad.io` shows the kind and its short names.",
+    "`kubectl explain backup.spec` works for CRDs with a schema.",
+    "A custom resource is YAML like any other: `apiVersion: data.ckad.io/v1`, `kind: Backup`."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/"
+  ]
+}

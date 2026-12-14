@@ -1,0 +1,21 @@
+{
+  "id": "deploy-hpa",
+  "title": "HorizontalPodAutoscaler with scale-down behavior",
+  "domain": "deploy",
+  "topic": "scaling",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 7,
+  "namespaces": [
+    "deploy-hpa"
+  ],
+  "hints": [
+    "CPU utilization is measured against requests: `kubectl -n deploy-hpa set resources deploy/frontend -c web --requests=cpu=100m,memory=64Mi`.",
+    "`kubectl autoscale deploy frontend --min=2 --max=8 --cpu-percent=65` (newer kubectl: `--cpu=65%`) creates the HPA; `behavior` must be added in YAML (`kubectl edit hpa frontend`).",
+    "`kubectl explain hpa.spec.behavior.scaleDown` -> `stabilizationWindowSeconds`."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/",
+    "https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/#configurable-scaling-behavior"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "observe-probes-exec",
+  "title": "Exec readiness and HTTP liveness probes",
+  "domain": "observe",
+  "topic": "probes",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 7,
+  "namespaces": [
+    "observe-probes-exec"
+  ],
+  "hints": [
+    "`kubectl explain deploy.spec.template.spec.containers.readinessProbe.exec` shows the exec probe fields.",
+    "An exec probe is `exec: {command: [\"cat\", \"/tmp/ready\"]}`; an HTTP probe is `httpGet: {path: /, port: 80}`.",
+    "`kubectl -n observe-probes-exec edit deploy checkout`, then `kubectl -n observe-probes-exec rollout status deploy checkout`."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/"
+  ]
+}

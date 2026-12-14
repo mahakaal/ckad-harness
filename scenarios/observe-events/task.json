@@ -1,0 +1,21 @@
+{
+  "id": "observe-events",
+  "title": "Find the cause in the events",
+  "domain": "observe",
+  "topic": "events",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 6,
+  "namespaces": [
+    "observe-events"
+  ],
+  "hints": [
+    "`kubectl -n observe-events get events --sort-by=.lastTimestamp` (or `kubectl describe pod`) shows the warnings.",
+    "The REASON column holds a single CamelCase word; the message names the missing object.",
+    "`kubectl -n observe-events create secret generic <name> --from-literal=api-token=ckad-2026`"
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_events/",
+    "https://kubernetes.io/docs/tasks/debug/debug-application/debug-pods/"
+  ]
+}

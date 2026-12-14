@@ -1,0 +1,20 @@
+{
+  "id": "design-job",
+  "title": "Job with completions and parallelism",
+  "domain": "design",
+  "topic": "job",
+  "difficulty": "easy",
+  "weight": 4,
+  "minutes": 5,
+  "namespaces": [
+    "batch-work"
+  ],
+  "hints": [
+    "`kubectl create job checksum --image=busybox:1.36 $do -- sh -c '...' > job.yaml` gives you a skeleton.",
+    "Add `completions`, `parallelism`, `backoffLimit` and `activeDeadlineSeconds` under `spec` (not under the pod template).",
+    "`kubectl -n batch-work wait --for=condition=complete job/checksum`"
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/concepts/workloads/controllers/job/"
+  ]
+}

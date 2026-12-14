@@ -1,0 +1,23 @@
+{
+  "id": "deploy-helm-values",
+  "title": "Helm: install with a values file, template and get values",
+  "domain": "deploy",
+  "topic": "helm",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 8,
+  "namespaces": [
+    "deploy-helm-values"
+  ],
+  "hints": [
+    "`helm show values /opt/course/deploy-helm-values/charts/inventory` prints the chart defaults and their structure.",
+    "`helm -n deploy-helm-values install inventory <chart> -f <values-file>`",
+    "`helm template inventory <chart> -n deploy-helm-values -f <values-file> > rendered.yaml` renders without talking to the cluster.",
+    "`helm -n deploy-helm-values get values inventory` prints only the user-supplied values."
+  ],
+  "docs": [
+    "https://helm.sh/docs/chart_template_guide/values_files/",
+    "https://helm.sh/docs/helm/helm_template/",
+    "https://helm.sh/docs/helm/helm_get_values/"
+  ]
+}

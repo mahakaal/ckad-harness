@@ -1,0 +1,21 @@
+{
+  "id": "config-quota",
+  "title": "ResourceQuota and LimitRange",
+  "domain": "config",
+  "topic": "quota",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 7,
+  "namespaces": [
+    "quota-ns"
+  ],
+  "hints": [
+    "`kubectl create quota team-quota --hard=pods=5,requests.cpu=1,...`",
+    "LimitRange: `default` = default limits, `defaultRequest` = default requests, under `spec.limits[]` with `type: Container`.",
+    "With a quota on cpu/memory, pods without requests/limits are rejected unless a LimitRange fills them in."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/concepts/policy/resource-quotas/",
+    "https://kubernetes.io/docs/concepts/policy/limit-range/"
+  ]
+}

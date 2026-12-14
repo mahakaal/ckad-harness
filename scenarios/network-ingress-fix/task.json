@@ -1,0 +1,21 @@
+{
+  "id": "network-ingress-fix",
+  "title": "Fix a broken Ingress",
+  "domain": "network",
+  "topic": "ingress",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 7,
+  "namespaces": [
+    "network-ingress-fix"
+  ],
+  "hints": [
+    "`kubectl get ingressclass` lists the classes that exist; `kubectl -n network-ingress-fix describe ingress blog` shows each backend.",
+    "`kubectl -n network-ingress-fix get svc -o custom-columns=NAME:.metadata.name,PORTS:.spec.ports[*].name,NUMS:.spec.ports[*].port` shows Service names and port names.",
+    "A backend port is either `port.number` or `port.name` and must exist on the Service; use `kubectl -n network-ingress-fix edit ingress blog`."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/concepts/services-networking/ingress/",
+    "https://kubernetes.io/docs/concepts/services-networking/ingress/#ingress-class"
+  ]
+}

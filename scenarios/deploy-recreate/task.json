@@ -1,0 +1,21 @@
+{
+  "id": "deploy-recreate",
+  "title": "Recreate strategy for a single-writer Deployment",
+  "domain": "deploy",
+  "topic": "rolling-update",
+  "difficulty": "easy",
+  "weight": 4,
+  "minutes": 5,
+  "namespaces": [
+    "deploy-recreate"
+  ],
+  "hints": [
+    "`kubectl -n deploy-recreate get deploy ledger -o yaml` shows `.spec.strategy`.",
+    "Switching to Recreate also requires removing `rollingUpdate`: `kubectl patch deploy ledger -p '{\"spec\":{\"strategy\":{\"type\":\"Recreate\",\"rollingUpdate\":null}}}'` (or `kubectl edit`).",
+    "Then `kubectl set image deploy/ledger ledger=nginx:1.26` and `kubectl rollout status deploy/ledger`."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#recreate-deployment",
+    "https://kubernetes.io/docs/concepts/storage/persistent-volumes/#access-modes"
+  ]
+}

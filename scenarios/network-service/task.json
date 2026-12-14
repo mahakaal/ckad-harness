@@ -1,0 +1,20 @@
+{
+  "id": "network-service",
+  "title": "ClusterIP and NodePort Services",
+  "domain": "network",
+  "topic": "service",
+  "difficulty": "easy",
+  "weight": 4,
+  "minutes": 6,
+  "namespaces": [
+    "svc-ns"
+  ],
+  "hints": [
+    "`kubectl expose deploy echo --name=echo-svc --port=8080 --target-port=80`",
+    "For a fixed nodePort, generate YAML (`kubectl expose ... --type=NodePort $do`) and add `nodePort: 30080` under `ports`.",
+    "Or create it with `kubectl expose` and then `kubectl edit svc echo-nodeport` to set `nodePort: 30080`."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/concepts/services-networking/service/#type-nodeport"
+  ]
+}

@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# sim - host-side launcher (macOS/Linux). Needs only Docker.
+#   ./sim            open the workspace (builds the image the first time)
+#   ./sim shell      plain shell instead of the tmux workspace
+#   ./sim build      rebuild the image
+#   ./sim ckad ...   run one ckad command, e.g. ./sim ckad validate --all
+#   ./sim test       run the offline test suite
+#   ./sim down       delete the kind cluster
+#   ./sim purge      delete the cluster, the image and all saved progress
+set -euo pipefail
+cd "$(dirname "$0")"
+
+compose() { docker compose -f compose.yaml "$@"; }
+# Pass the host time zone (macOS keeps it only as the /etc/localtime link).
+if [ -z "${TZ:-}" ] && [ -L /etc/localtime ]; then
+  TZ=$(readlink /etc/localtime | sed 's|.*/zoneinfo/||'); export TZ
+fi
+ensure_image() { docker image inspect ckad-harness:local >/dev/null 2>&1 || compose build; }
+
+docker info >/dev/null 2>&1 || { echo "Docker is not running. Start Docker Desktop and retry." >&2; exit 1; }
+
+case "${1:-workspace}" in
+  workspace|up) ensure_image; compose run --rm ckad ;;
+  shell)        ensure_image; compose run --rm ckad shell ;;
+  build)        compose build ;;
+  ckad)         ensure_image; shift; compose run --rm ckad ckad "$@" ;;
+  test)         ensure_image; compose run --rm --no-deps -T ckad bash /opt/ckad/tests/run.sh ;;
+  down)         ensure_image; compose run --rm ckad ckad cluster down --yes ;;
+  purge)
+    read -r -p "Delete the cluster, the image and all saved progress? [y/N] " a
+    [[ "$a" =~ ^[Yy]$ ]] || exit 0
+    compose run --rm ckad ckad cluster down --yes || true
+    compose down --volumes --rmi local ;;
+  -h|--help|help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) echo "Unknown command '$1'. See ./sim help" >&2; exit 1 ;;
+esac

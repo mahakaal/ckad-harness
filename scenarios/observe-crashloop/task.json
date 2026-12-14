@@ -1,0 +1,21 @@
+{
+  "id": "observe-crashloop",
+  "title": "Fix a CrashLoopBackOff",
+  "domain": "observe",
+  "topic": "troubleshoot",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 7,
+  "namespaces": [
+    "observe-crashloop"
+  ],
+  "hints": [
+    "`kubectl -n observe-crashloop get pods` shows CrashLoopBackOff; `kubectl logs <pod> --previous` shows why it exits.",
+    "Compare the flags in the Deployment's command with the usage text printed in the log.",
+    "`kubectl -n observe-crashloop edit deploy status-page`, fix the flag, then `kubectl rollout status`."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/",
+    "https://kubernetes.io/docs/tasks/inject-data-application/define-command-argument-container/"
+  ]
+}

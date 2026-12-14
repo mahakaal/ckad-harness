@@ -1,0 +1,21 @@
+{
+  "id": "deploy-rollback-revision",
+  "title": "Roll back to a specific revision",
+  "domain": "deploy",
+  "topic": "rollback",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 6,
+  "namespaces": [
+    "deploy-rollback-revision"
+  ],
+  "hints": [
+    "`kubectl -n deploy-rollback-revision rollout history deploy/catalog` lists revisions and their CHANGE-CAUSE.",
+    "`kubectl rollout history deploy/catalog --revision=N` shows the pod template of revision N.",
+    "`kubectl rollout undo deploy/catalog --to-revision=N` rolls back to an older revision (undo without it only goes one step back)."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#rolling-back-to-a-previous-revision",
+    "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_rollout/kubectl_rollout_undo/"
+  ]
+}

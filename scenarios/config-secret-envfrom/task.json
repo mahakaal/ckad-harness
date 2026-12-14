@@ -1,0 +1,21 @@
+{
+  "id": "config-secret-envfrom",
+  "title": "Secrets as env, as a volume with items, and imagePullSecrets",
+  "domain": "config",
+  "topic": "secret",
+  "difficulty": "hard",
+  "weight": 8,
+  "minutes": 10,
+  "namespaces": ["config-secret-envfrom"],
+  "hints": [
+    "`kubectl create secret generic db-creds --from-file=password=/opt/course/config-secret-envfrom/db-password.txt --from-literal=username=app_user`",
+    "`kubectl create secret docker-registry regcred --docker-server=registry.ckad.local:5000 --docker-username=ckad --docker-password=pull-me-42`",
+    "Volume from a Secret with only one key: `secret: {secretName: db-creds, defaultMode: 0400, items: [{key: password, path: db/password}]}`.",
+    "`imagePullSecrets` is a pod-level field (sibling of `containers`)."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/concepts/configuration/secret/",
+    "https://kubernetes.io/docs/tasks/inject-data-application/distribute-credentials-secure/",
+    "https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/"
+  ]
+}

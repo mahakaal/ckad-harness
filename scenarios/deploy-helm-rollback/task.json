@@ -1,0 +1,21 @@
+{
+  "id": "deploy-helm-rollback",
+  "title": "Helm: roll back a failed upgrade",
+  "domain": "deploy",
+  "topic": "helm",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 6,
+  "namespaces": [
+    "deploy-helm-rollback"
+  ],
+  "hints": [
+    "`helm -n deploy-helm-rollback history billing` lists every revision with its description.",
+    "`helm -n deploy-helm-rollback get values billing --revision N` shows the values of revision N.",
+    "`helm -n deploy-helm-rollback rollback billing N --wait` creates a new revision with the config of revision N."
+  ],
+  "docs": [
+    "https://helm.sh/docs/helm/helm_history/",
+    "https://helm.sh/docs/helm/helm_rollback/"
+  ]
+}

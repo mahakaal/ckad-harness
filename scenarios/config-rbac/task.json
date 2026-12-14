@@ -1,0 +1,20 @@
+{
+  "id": "config-rbac",
+  "title": "ServiceAccount with a Role",
+  "domain": "config",
+  "topic": "rbac",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 7,
+  "namespaces": [
+    "rbac-ns"
+  ],
+  "hints": [
+    "`kubectl create sa`, `kubectl create role --verb=... --resource=deployments.apps`, `kubectl create rolebinding --role --serviceaccount=ns:name`.",
+    "`kubectl set serviceaccount deploy bot deploy-bot`",
+    "Test: `kubectl auth can-i delete deploy -n rbac-ns --as=system:serviceaccount:rbac-ns:deploy-bot`"
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/reference/access-authn-authz/rbac/"
+  ]
+}

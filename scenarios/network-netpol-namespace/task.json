@@ -1,0 +1,24 @@
+{
+  "id": "network-netpol-namespace",
+  "title": "Allow ingress from a labelled namespace and pod",
+  "domain": "network",
+  "topic": "netpol",
+  "difficulty": "hard",
+  "weight": 8,
+  "minutes": 9,
+  "namespaces": [
+    "network-netpol-namespace",
+    "network-netpol-namespace-monitoring",
+    "network-netpol-namespace-dev"
+  ],
+  "hints": [
+    "`kubectl label namespace network-netpol-namespace-monitoring team=monitoring` and check with `kubectl get ns --show-labels`.",
+    "One element with both selectors means AND: `- namespaceSelector: {...}` followed by `  podSelector: {...}` (no dash before podSelector). Two dashes would mean OR.",
+    "ipBlock is a separate peer (its own `-` element) in the same `from` list.",
+    "Test: `kubectl -n network-netpol-namespace-monitoring run t --rm -it --image=busybox:1.36 --restart=Never -l role=scraper -- wget -qO- -T3 api.network-netpol-namespace`"
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/concepts/services-networking/network-policies/#behavior-of-to-and-from-selectors",
+    "https://kubernetes.io/docs/concepts/services-networking/network-policies/#targeting-a-namespace-by-its-name"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "design-sidecar",
+  "title": "Native sidecar for log shipping",
+  "domain": "design",
+  "topic": "multi-container",
+  "difficulty": "hard",
+  "weight": 8,
+  "minutes": 8,
+  "namespaces": [
+    "sidecar-ns"
+  ],
+  "hints": [
+    "Native sidecars live in `spec.template.spec.initContainers` and set `restartPolicy: Always` on the container.",
+    "Reuse the existing `logs` volume: only add a `volumeMounts` entry to the new container.",
+    "`kubectl -n sidecar-ns edit deploy orders` is the fastest way; check with `kubectl logs deploy/orders -c log-forwarder`."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/"
+  ]
+}

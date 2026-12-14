@@ -1,0 +1,21 @@
+{
+  "id": "design-image-buildarg",
+  "title": "Build an image with a build argument and two tags",
+  "domain": "design",
+  "topic": "image",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 8,
+  "namespaces": [],
+  "hints": [
+    "Try `docker build /opt/course/design-image-buildarg/app` first: the error message names the broken line. Compare it with `ls app/`.",
+    "`docker build --build-arg VERSION=3.1 -t design-image-buildarg:3.1 -t design-image-buildarg:latest <dir>` sets both tags in one build.",
+    "`docker save design-image-buildarg:3.1 -o <file>.tar` exports only the tag you name; check with `tar -xOf <file>.tar manifest.json`.",
+    "`docker image inspect design-image-buildarg:3.1 -f '{{json .Config.Labels}} {{json .Config.Env}}'` shows the result of the ARG."
+  ],
+  "docs": [
+    "https://docs.docker.com/reference/dockerfile/#arg",
+    "https://docs.docker.com/reference/cli/docker/buildx/build/#build-arg",
+    "https://docs.docker.com/reference/cli/docker/image/save/"
+  ]
+}

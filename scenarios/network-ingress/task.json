@@ -1,0 +1,19 @@
+{
+  "id": "network-ingress",
+  "title": "Ingress with host and paths",
+  "domain": "network",
+  "topic": "ingress",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 6,
+  "namespaces": [
+    "ing-ns"
+  ],
+  "hints": [
+    "`kubectl create ingress shop --class=nginx --rule='host/path*=service:port'` — a trailing `*` makes the path `Prefix`.",
+    "Without `*` the path type is `Exact`."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/concepts/services-networking/ingress/"
+  ]
+}

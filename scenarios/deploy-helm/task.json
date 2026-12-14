@@ -1,0 +1,21 @@
+{
+  "id": "deploy-helm",
+  "title": "Helm: uninstall, install and upgrade",
+  "domain": "deploy",
+  "topic": "helm",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 7,
+  "namespaces": [
+    "helm-ns"
+  ],
+  "hints": [
+    "`helm -n helm-ns list` shows releases; `helm -n helm-ns uninstall legacy-app` removes one.",
+    "`helm -n helm-ns install shop <chart-dir> --set replicaCount=2`",
+    "On upgrade, values passed earlier are lost unless you pass them again or use `--reuse-values`."
+  ],
+  "docs": [
+    "https://helm.sh/docs/helm/helm_install/",
+    "https://helm.sh/docs/helm/helm_upgrade/"
+  ]
+}

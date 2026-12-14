@@ -1,0 +1,22 @@
+{
+  "id": "deploy-kustomize-patch",
+  "title": "Kustomize: patch, configMapGenerator and namePrefix",
+  "domain": "deploy",
+  "topic": "kustomize",
+  "difficulty": "hard",
+  "weight": 8,
+  "minutes": 9,
+  "namespaces": [
+    "deploy-kustomize-patch"
+  ],
+  "hints": [
+    "kustomization.yaml fields: `resources: [../../base]`, `namespace`, `namePrefix`, `configMapGenerator` (name + literals), `patches` (path or inline patch).",
+    "In the patch, reference the ConfigMap by its generator name (`api-config`): kustomize rewrites it to the prefixed, hashed name.",
+    "A strategic-merge patch only needs apiVersion, kind, metadata.name of the base Deployment and the fields to change (containers are merged by `name`).",
+    "Preview with `kubectl kustomize <dir>`, apply with `kubectl apply -k <dir>`."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/",
+    "https://kubectl.docs.kubernetes.io/references/kustomize/kustomization/patches/"
+  ]
+}

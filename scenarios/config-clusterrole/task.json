@@ -1,0 +1,19 @@
+{
+  "id": "config-clusterrole",
+  "title": "ClusterRole across namespaces",
+  "domain": "config",
+  "topic": "rbac-cluster",
+  "difficulty": "medium",
+  "weight": 6,
+  "minutes": 7,
+  "namespaces": [
+    "audit-ns"
+  ],
+  "hints": [
+    "ClusterRole + ClusterRoleBinding = permissions in all namespaces.",
+    "ClusterRole + RoleBinding = the ClusterRole's permissions inside one namespace: `kubectl create rolebinding auditor-view --clusterrole=view ...`"
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/reference/access-authn-authz/rbac/#rolebinding-and-clusterrolebinding"
+  ]
+}

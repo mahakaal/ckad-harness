@@ -1,0 +1,20 @@
+{
+  "id": "observe-logs-multicontainer",
+  "title": "Logs of a multi-container pod",
+  "domain": "observe",
+  "topic": "logs",
+  "difficulty": "easy",
+  "weight": 4,
+  "minutes": 5,
+  "namespaces": [
+    "observe-logs-multicontainer"
+  ],
+  "hints": [
+    "`kubectl -n observe-logs-multicontainer get pod gateway -o jsonpath='{.spec.containers[*].name}'` lists the containers.",
+    "`kubectl logs gateway -c auth > /opt/course/observe-logs-multicontainer/auth.log`",
+    "`kubectl logs gateway -c proxy | grep -c WARN` counts matching lines."
+  ],
+  "docs": [
+    "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_logs/"
+  ]
+}
