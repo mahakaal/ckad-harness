@@ -28,6 +28,7 @@ HISTORY_FILE="${CKAD_HISTORY_FILE:-$CKAD_STATE_DIR/history.jsonl}"
 EXAMS_FILE="${CKAD_EXAMS_FILE:-$CKAD_STATE_DIR/exams.jsonl}"
 HINTS_FILE="${CKAD_HINTS_FILE:-$CKAD_STATE_DIR/hints.json}"
 LOG_DIR="$CKAD_STATE_DIR/logs"
+CKAD_REPORTS_DIR="${CKAD_REPORTS_DIR:-$CKAD_STATE_DIR/reports}"
 mkdir -p "$LOG_DIR"
 
 # CKAD curriculum domains: id|weight|label. Order is the curriculum order.

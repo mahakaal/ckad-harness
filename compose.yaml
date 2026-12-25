@@ -10,6 +10,8 @@ services:
       - TERM=xterm-256color
       # Local time for timers and the exam history (./sim passes the host's zone).
       - TZ=${TZ:-UTC}
+      - CKAD_REPORTS_DIR=/reports
+      - CKAD_REPORTS_LABEL=reports
     volumes:
       # kind and image tasks use the host's Docker daemon.
       - /var/run/docker.sock:/var/run/docker.sock
@@ -17,6 +19,8 @@ services:
       - ckad-state:/var/lib/ckad
       - ckad-kube:/root/.kube
       - ckad-course:/opt/course
+      # Markdown exam reports, readable from the host.
+      - ./reports:/reports
 
 volumes:
   ckad-state:

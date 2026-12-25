@@ -266,6 +266,8 @@ exam_end() {
   printf '%s\n' "$report" >> "$EXAMS_FILE"
   rm -f "$EXAM_FILE"
   exam_print_report "$report"
+  echo
+  report_save_and_tell "$report" || true
 
   if [ "$keep" != true ]; then
     if [ "$yes" = true ] || ! [ -t 0 ] || confirm "Clean up the exam namespaces now?"; then
@@ -327,7 +329,18 @@ exam_print_report() {
   fi
 }
 
+# exam_last_report [--save|--save-all] - print the last report, or write the
+# Markdown file for the last exam / for every exam in the history.
 exam_last_report() {
   [ -s "$EXAMS_FILE" ] || die "No exam has been completed yet."
+  local r failed=0
+  case "${1:-}" in
+    '') ;;
+    --save) report_save_and_tell "$(tail -n 1 "$EXAMS_FILE")"; return ;;
+    --save-all)
+      while IFS= read -r r; do report_save_and_tell "$r" || failed=1; done < "$EXAMS_FILE"
+      return "$failed" ;;
+    *) die "Usage: ckad exam report [--save|--save-all]" ;;
+  esac
   exam_print_report "$(tail -n 1 "$EXAMS_FILE")"
 }

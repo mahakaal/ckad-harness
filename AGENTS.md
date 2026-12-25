@@ -12,6 +12,7 @@ lib/core.sh          paths, state files, CKAD domains + weights, colours, helper
 lib/render.sh        Markdown -> terminal (wrap first, then style)
 lib/scenario.sh      catalogue (task.json), prepare/grade/solve/cleanup, history, hints
 lib/exam.sh          exam.json lifecycle: weighted pick, prepare-all, nav, flags, timer, report
+lib/report.sh        one Markdown file per exam in $CKAD_REPORTS_DIR (host: reports/)
 lib/cluster.sh       kind up/down, kubeconfig fix in container, image preload, metrics-server, doctor
 lib/kit.sh           helpers for scenario scripts (COURSE, wait_*, probe, in_pod, node_exec)
 lib/grade.sh         verify.sh assertions: check/expect/expect_match/check_sh, jp, can_i, finish

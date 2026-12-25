@@ -6,6 +6,7 @@ CKAD_HOME="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 source "$CKAD_HOME/lib/core.sh"
 source "$CKAD_HOME/lib/render.sh"
 source "$CKAD_HOME/lib/scenario.sh"
+source "$CKAD_HOME/lib/report.sh"
 source "$CKAD_HOME/lib/exam.sh"
 source "$CKAD_HOME/lib/cluster.sh"
 
@@ -33,8 +34,9 @@ ${C_BOLD}MOCK EXAM${C_RESET}  ${C_GREY}(tasks picked by CKAD domain weight, all 
   ckad next | prev | goto N   move between questions (your work is kept)
   ckad flag [N]               flag a question for review
   ckad exam pause | resume
-  ckad exam end [--yes]       grade everything and show the report
-  ckad exam report            show the last report again
+  ckad exam end [--yes]       grade everything, show the report and save it as Markdown
+  ckad exam report [--save|--save-all]
+                              show the last report again, or save the last / every exam as Markdown
   ckad exam abort             drop the exam without grading
 
 ${C_BOLD}CLUSTER${C_RESET}
@@ -238,7 +240,7 @@ cmd_exam() {
     toggle-pause)   exam_toggle_pause ;;
     question|q)     require_exam; exam_show_current ;;
     end)            exam_end "$@" ;;
-    report)         exam_last_report ;;
+    report)         exam_last_report "$@" ;;
     abort)          exam_abort "$@" ;;
     *) die "Unknown exam command '$sub'. See: ckad help" ;;
   esac

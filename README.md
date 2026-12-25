@@ -114,6 +114,7 @@ ckad exam start --fresh                  # privilegia gli scenari che non hai an
 - **Tutti gli ambienti vengono preparati all'inizio, in parallelo.** Quando passi da una domanda all'altra il lavoro fatto resta com'è e niente viene resettato.
 - La modalità predefinita è realistica: niente `check`, `hint` o `solution` finché l'esame non è finito.
 - `ckad exam end` corregge tutto e mostra il report: punteggio per task, per dominio, verdetto (soglia 66%) e l'elenco dei controlli mancati. Lo storico finisce in `ckad stats`.
+- Alla fine di ogni esame viene salvato anche un **report Markdown** nella cartella `reports/` del repo, con data e ora nel nome (per esempio `reports/ckad-2026-12-25_15-10.md`). Contiene i punteggi, i controlli mancati e i task da ripassare, a partire da quelli che pesano di più. Per gli esami già fatti: `ckad exam report --save-all`.
 
 ## Domini e scenari
 
@@ -168,7 +169,7 @@ Tutti i comandi si lanciano dentro il workspace, oppure dall'host con `./sim cka
 | `ckad flag [N]` | `f` | segna o togli il segno a una domanda |
 | `ckad exam pause` / `resume` / `toggle-pause` | | ferma o riprende il timer |
 | `ckad exam end [--yes] [--keep]` | | corregge tutto e mostra il report (`--keep` non pulisce le risorse) |
-| `ckad exam report` | | mostra di nuovo l'ultimo report |
+| `ckad exam report [--save\|--save-all]` | | mostra di nuovo l'ultimo report, oppure salva in Markdown l'ultimo esame o tutti |
 | `ckad exam abort` | | annulla l'esame senza correggerlo |
 
 Opzioni di `exam start`: `--domain` si può ripetere; `--assist` abilita `check`, `hint` e `solution` durante l'esame; `--fresh` sceglie per prime le varianti non ancora superate.
